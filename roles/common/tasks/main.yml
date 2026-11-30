@@ -1,0 +1,32 @@
+---
+# Rôle common : préparation de base du système + pare-feu UFW.
+# Objectif : n'autoriser que les ports 22 (SSH), 80 (HTTP) et 443 (HTTPS),
+# comme l'exige le sujet.
+
+- name: Mettre à jour le cache des paquets apt
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Installer les paquets de base
+  ansible.builtin.apt:
+    name:
+      - ufw
+      - ca-certificates
+    state: present
+
+- name: Définir la politique entrante par défaut (tout refuser)
+  community.general.ufw:
+    policy: deny
+    direction: incoming
+
+- name: Autoriser les ports TCP nécessaires (SSH/HTTP/HTTPS)
+  community.general.ufw:
+    rule: allow
+    port: "{{ item }}"
+    proto: tcp
+  loop: "{{ common_allowed_tcp_ports }}"
+
+- name: Activer le pare-feu UFW
+  community.general.ufw:
+    state: enabled

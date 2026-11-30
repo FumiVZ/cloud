@@ -1,0 +1,7 @@
+---
+# Valeurs par défaut du rôle common.
+# Ports autorisés en entrée — clause du sujet : seuls 22/80/443.
+common_allowed_tcp_ports:
+  - "22"
+  - "80"
+  - "443"

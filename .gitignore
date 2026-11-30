@@ -1,0 +1,37 @@
+# ============================================
+# Environnement virtuel Python (local)
+# ============================================
+.venv/
+
+# ============================================
+# Fichiers temporaires Python
+# ============================================
+__pycache__/
+*.pyc
+
+# ============================================
+# Ansible
+# ============================================
+*.retry
+
+# Artefacts de test Molecule
+.molecule/
+
+# ============================================
+# SECRETS — ne JAMAIS versionner (clause du sujet)
+# ============================================
+# Le mot de passe du coffre-fort Ansible Vault
+vault_pass.txt
+vault_pass
+.vault_pass
+
+# Fichiers de secrets en clair (par sécurité)
+secrets.yml
+secrets/
+
+# ============================================
+# Éditeur / OS
+# ============================================
+.DS_Store
+.idea/
+.vscode/

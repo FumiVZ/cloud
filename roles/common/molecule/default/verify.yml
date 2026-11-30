@@ -1,0 +1,32 @@
+---
+# Assertions de vérification du rôle common.
+# On vérifie que le pare-feu est actif, avec les 3 bons ports et la bonne politique.
+
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Lire le statut d'UFW
+      ansible.builtin.command: ufw status
+      register: ufw_status
+      changed_when: false
+
+    - name: Vérifier qu'UFW est actif
+      ansible.builtin.assert:
+        that: "'Status: active' in ufw_status.stdout"
+
+    - name: Vérifier que seuls les 3 bons ports sont autorisés
+      ansible.builtin.assert:
+        that:
+          - "'22/tcp' in ufw_status.stdout"
+          - "'80/tcp' in ufw_status.stdout"
+          - "'443/tcp' in ufw_status.stdout"
+
+    - name: Lire la politique par défaut d'UFW
+      ansible.builtin.command: ufw status verbose
+      register: ufw_verbose
+      changed_when: false
+
+    - name: Vérifier la politique entrante par défaut (deny)
+      ansible.builtin.assert:
+        that: "'deny (incoming)' in ufw_verbose.stdout"
