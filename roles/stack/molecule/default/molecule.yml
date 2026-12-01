@@ -1,0 +1,25 @@
+---
+# Scénario de test Molecule pour le rôle `stack`.
+# Teste la stack en Docker-in-Docker : on installe docker, puis on lance les 4 conteneurs.
+
+driver:
+  name: docker
+
+platforms:
+  - name: stack-instance
+    image: geerlingguy/docker-ubuntu2204-ansible:latest
+    command: /sbin/init
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    cgroupns_mode: host
+    privileged: true
+    pre_build_image: true
+
+provisioner:
+  name: ansible
+  config_options:
+    defaults:
+      roles_path: ${MOLECULE_SCENARIO_DIRECTORY}/../../..
+
+verifier:
+  name: ansible

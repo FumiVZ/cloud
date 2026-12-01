@@ -1,0 +1,39 @@
+---
+# Rôle stack : déployer la stack (docker-compose + config nginx) et la lancer.
+
+- name: Créer le dossier de déploiement
+  ansible.builtin.file:
+    path: "{{ stack_deploy_dir }}"
+    state: directory
+    mode: '0755'
+
+- name: Créer les sous-dossiers (config nginx + certificats)
+  ansible.builtin.file:
+    path: "{{ stack_deploy_dir }}/{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - nginx/conf.d
+    - certs
+
+- name: Déployer le docker-compose.yml
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: "{{ stack_deploy_dir }}/docker-compose.yml"
+    mode: '0644'
+
+- name: Déployer la configuration nginx
+  ansible.builtin.template:
+    src: default.conf.j2
+    dest: "{{ stack_deploy_dir }}/nginx/conf.d/default.conf"
+    mode: '0644'
+
+- name: Générer un certificat auto-signé (si absent)
+  ansible.builtin.command:
+    cmd: "openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout {{ stack_deploy_dir }}/certs/privkey.pem -out {{ stack_deploy_dir }}/certs/fullchain.pem -subj '/CN={{ domain_name }}'"
+    creates: "{{ stack_deploy_dir }}/certs/fullchain.pem"
+
+- name: Lancer la stack (docker compose up -d)
+  community.docker.docker_compose_v2:
+    project_src: "{{ stack_deploy_dir }}"
+    state: present

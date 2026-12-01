@@ -1,0 +1,20 @@
+---
+# Valeurs par défaut du rôle stack.
+# NB : les secrets (mots de passe) n'ont PAS de valeur par défaut ici :
+# ils doivent être fournis via le coffre-fort Ansible Vault (jamais en clair).
+
+# --- Images Docker officielles ---
+mariadb_image: "mariadb:11"
+wordpress_image: "wordpress:php8.3-fpm"
+phpmyadmin_image: "phpmyadmin:5.2"
+nginx_image: "nginx:1.27-alpine"
+
+# --- Base de données (non secret) ---
+mariadb_database: "wordpress"
+mariadb_user: "wordpress"
+
+# --- Domaine (routage nginx) ---
+domain_name: "example.com"
+
+# --- Dossier de déploiement sur la cible ---
+stack_deploy_dir: "/opt/cloud1"

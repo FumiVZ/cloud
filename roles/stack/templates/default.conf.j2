@@ -1,0 +1,51 @@
+# Configuration nginx : reverse proxy + TLS + routage par domaine.
+# Montée dans /etc/nginx/conf.d (voir docker-compose.yml).
+
+# --- Redirection HTTP -> HTTPS (TLS "quand c'est possible") ---
+server {
+    listen 80;
+    server_name {{ domain_name }} phpmyadmin.{{ domain_name }};
+    return 301 https://$host$request_uri;
+}
+
+# --- WordPress (le site principal) ---
+server {
+    listen 443 ssl;
+    server_name {{ domain_name }};
+
+    ssl_certificate     /etc/nginx/certs/fullchain.pem;
+    ssl_certificate_key /etc/nginx/certs/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    root /var/www/html;
+    index index.php;
+
+    # Les fichiers statiques, sinon on délègue à index.php (pretty URLs)
+    location / {
+        try_files $uri $uri/ /index.php?$args;
+    }
+
+    # Les fichiers PHP sont transmis au conteneur WordPress (FastCGI)
+    location ~ \.php$ {
+        fastcgi_pass wordpress:9000;
+        fastcgi_index index.php;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    }
+}
+
+# --- phpMyAdmin (sous-domaine) ---
+server {
+    listen 443 ssl;
+    server_name phpmyadmin.{{ domain_name }};
+
+    ssl_certificate     /etc/nginx/certs/fullchain.pem;
+    ssl_certificate_key /etc/nginx/certs/privkey.pem;
+
+    location / {
+        proxy_pass http://phpmyadmin:80;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}

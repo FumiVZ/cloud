@@ -1,0 +1,81 @@
+---
+# Stack Cloud-1 : 1 process = 1 conteneur.
+# Template Jinja2 déployé par le rôle `stack` puis lancé via `docker compose up -d`.
+
+services:
+  # ---------- Base de données ----------
+  mariadb:
+    image: "{{ mariadb_image }}"
+    container_name: mariadb
+    restart: always
+    environment:
+      MARIADB_ROOT_PASSWORD: "{{ mariadb_root_password }}"
+      MARIADB_DATABASE: "{{ mariadb_database }}"
+      MARIADB_USER: "{{ mariadb_user }}"
+      MARIADB_PASSWORD: "{{ mariadb_password }}"
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ---------- WordPress (PHP-FPM uniquement) ----------
+  wordpress:
+    image: "{{ wordpress_image }}"
+    container_name: wordpress
+    restart: always
+    environment:
+      WORDPRESS_DB_HOST: mariadb:3306
+      WORDPRESS_DB_USER: "{{ mariadb_user }}"
+      WORDPRESS_DB_PASSWORD: "{{ mariadb_password }}"
+      WORDPRESS_DB_NAME: "{{ mariadb_database }}"
+    volumes:
+      - wordpress_data:/var/www/html
+    networks:
+      - backend
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  # ---------- phpMyAdmin ----------
+  phpmyadmin:
+    image: "{{ phpmyadmin_image }}"
+    container_name: phpmyadmin
+    restart: always
+    environment:
+      PMA_HOST: mariadb
+      PMA_PORT: 3306
+    networks:
+      - backend
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
+  # ---------- Reverse proxy (seul conteneur exposé) ----------
+  nginx:
+    image: "{{ nginx_image }}"
+    container_name: nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./certs:/etc/nginx/certs:ro
+      - wordpress_data:/var/www/html:ro
+    networks:
+      - backend
+    depends_on:
+      - wordpress
+      - phpmyadmin
+
+volumes:
+  mariadb_data:
+  wordpress_data:
+
+networks:
+  backend:

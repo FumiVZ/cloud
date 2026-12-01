@@ -1,0 +1,21 @@
+---
+# Assertions de vérification du rôle stack.
+# On vérifie que les 4 conteneurs sont bien lancés et actifs.
+
+- name: Verify
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Lister les conteneurs de la stack
+      ansible.builtin.command: docker compose -f /opt/cloud1/docker-compose.yml ps
+      register: compose_ps
+      changed_when: false
+
+    - name: Vérifier que les 4 conteneurs sont présents et actifs
+      ansible.builtin.assert:
+        that:
+          - "'mariadb' in compose_ps.stdout"
+          - "'wordpress' in compose_ps.stdout"
+          - "'phpmyadmin' in compose_ps.stdout"
+          - "'nginx' in compose_ps.stdout"
+          - "'Up' in compose_ps.stdout"

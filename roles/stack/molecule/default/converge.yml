@@ -1,0 +1,14 @@
+---
+# Playbook "converge" : installe Docker, puis déploie la stack.
+# Les secrets sont de FAUSSES valeurs de test (les vrais viennent du Vault).
+- name: Converge
+  hosts: all
+  become: true
+  vars:
+    mariadb_root_password: "test_root_password"
+    mariadb_password: "test_user_password"
+    domain_name: "cloud1.test"
+    docker_storage_driver: "vfs"   # nécessaire pour Docker-in-Docker
+  roles:
+    - role: docker
+    - role: stack
