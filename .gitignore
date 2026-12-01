@@ -35,3 +35,8 @@ secrets/
 .DS_Store
 .idea/
 .vscode/
+
+# ============================================
+# Outil de révision personnel (hors livrable)
+# ============================================
+recap.html

@@ -1,0 +1,26 @@
+---
+# Scénario de test Molecule pour le rôle `docker`.
+# Installe Docker à l'intérieur d'un conteneur (DinD) : mode privileged requis.
+
+driver:
+  name: docker
+
+platforms:
+  - name: docker-instance
+    image: geerlingguy/docker-ubuntu2204-ansible:latest
+    command: /sbin/init
+    volumes:
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw
+    cgroupns_mode: host
+    # Privilégié : indispensable pour faire tourner le démon Docker (dockerd)
+    privileged: true
+    pre_build_image: true
+
+provisioner:
+  name: ansible
+  config_options:
+    defaults:
+      roles_path: ${MOLECULE_SCENARIO_DIRECTORY}/../../..
+
+verifier:
+  name: ansible

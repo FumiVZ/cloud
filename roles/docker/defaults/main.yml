@@ -1,0 +1,4 @@
+---
+# Valeurs par défaut du rôle docker.
+# Nom de code de la distribution Ubuntu cible (Ubuntu 22.04 = "jammy").
+docker_apt_release: "jammy"

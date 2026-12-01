@@ -1,0 +1,7 @@
+---
+# Playbook "converge" : applique le rôle docker au conteneur de test.
+- name: Converge
+  hosts: all
+  become: true
+  roles:
+    - role: docker
